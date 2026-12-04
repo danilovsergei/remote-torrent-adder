@@ -53,9 +53,17 @@ RTA.clients.qBittorrentV2Adder = function (server, data, torrentname, label, dir
 					method: 'POST',
 					body: message
 				})
-					.then(RTA.handleFetchError)
-					.then(response => response.text())
+					.then(response => {
+						if (response.status === 409) {
+							RTA.displayResponse("Info", "Torrent already exists on " + server.name + ".");
+							return null;
+						}
+						return RTA.handleFetchError(response).text();
+					})
 					.then(addText => {
+						if (addText === null) {
+							return;
+						}
 						console.log("[DEBUG] Add torrent response:", addText);
 						// qBittorrent 5.x returns JSON on success, older versions return "Ok."
 						if (addText != "Ok." && addText != "") {
